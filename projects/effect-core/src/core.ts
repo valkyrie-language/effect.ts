@@ -1,12 +1,13 @@
 import {
     taskQueue,
     currentTaskRef,
-    awaitingContinuations,
     clearSchedulerState as clearSchedulerStateInternal,
-    TaskEntry
 } from './scheduler';
 
-const EffectMark = Symbol('effect-mark');
+/**
+ * Sealed mark symbol for effect, make sure effect must create with raise
+ */
+const EffectMark = Symbol('effect');
 
 /**
  * Special symbol yielded by `handle` when an effect handler is invoked
@@ -31,8 +32,7 @@ export function isEffect(o: any): o is EffectSignal {
 }
 
 // A computation is a generator function that can yield effects or other values.
-export type Computation<TResult = any, TYield = EffectSignal | any, TNext = any> =
-    () => Generator<TYield, TResult, TNext>;
+export type Computation<TResult = any, TYield = EffectSignal | any, TNext = any> = () => Generator<TYield, TResult, TNext>;
 
 /**
  * Creates an effect signal.
@@ -40,20 +40,17 @@ export type Computation<TResult = any, TYield = EffectSignal | any, TNext = any>
  * @param payloads Payloads for the effect.
  */
 export function raise<P extends any[]>(type: string | symbol, ...payloads: P): EffectSignal<P> {
-    const effectTypeSymbol = typeof type === 'string' ? Symbol.for(type) : type;
-    return {[EffectMark]: true, type: effectTypeSymbol, payloads};
+    const effectType = typeof type === 'string' ? Symbol.for(type) : type;
+    return {[EffectMark]: true, type: effectType, payloads};
 }
 
 /**
  * Handles effects raised by a computation.
- * @param computationGenFunc The generator function representing the computation.
+ * @param k The generator function representing the computation.
  * @param handler An object mapping effect types (symbols) to handler functions.
  */
-export function* handle<TResult>(
-    computationGenFunc: Computation<TResult>,
-    handler: Handler
-): Generator<EffectSignal | typeof EFFECT_PAUSE | any, TResult, any> {
-    const gen = computationGenFunc();
+export function* handle<TResult>(k: Computation<TResult>, handler: Handler): Generator<EffectSignal | typeof EFFECT_PAUSE | any, TResult> {
+    const gen = k();
     const oldCurrentTask = currentTaskRef.current; // Save outer task context
     currentTaskRef.current = gen; // Set current task for this handle scope
 
@@ -116,14 +113,12 @@ export function* handle<TResult>(
 
 /**
  * Runs the root computation and manages the scheduler.
- * @param rootComputationGenFunc The main generator function to execute.
+ * @param k The main generator function to execute.
  * @returns A Promise that resolves with the result of the computation or rejects on error/unhandled effect.
  */
-export function run<TResult>(
-    rootComputationGenFunc: Computation<TResult>
-): Promise<TResult> {
+export function run<TResult>(k: Computation<TResult>): Promise<TResult> {
     return new Promise<TResult>((resolve, reject) => {
-        const rootGen = rootComputationGenFunc();
+        const rootGen = k();
         taskQueue.push({
             gen: rootGen,
             nextValue: undefined,
@@ -154,7 +149,8 @@ export function run<TResult>(
                     console.error("[EFFECT CORE] Uncaught JS error in forked/non-root task:", e);
                     // This task has crashed. If it was awaited, its AWAKE_EFFECT should carry an error.
                 }
-                continue; // Move to the next task in the queue
+                // Move to the next task in the queue
+                continue;
             }
 
             if (result.done) {

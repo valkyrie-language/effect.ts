@@ -1,5 +1,5 @@
-import { Handler, ResumeFn, raise as coreRaise, Computation, EffectSignal, EFFECT_PAUSE } from './core';
-import { taskQueue, currentTaskRef, awaitingContinuations } from './scheduler';
+import {Handler, ResumeFn, raise, Computation} from './core';
+import {taskQueue, currentTaskRef, awaitingContinuations} from './scheduler';
 
 // Effect Type Symbols for Asynchronous Operations
 export const ASYNC_EFFECT = Symbol.for('effect:async:async');       // Launch a task, returns a promiseId.
@@ -10,20 +10,24 @@ export const FIRE_FORGET_EFFECT = Symbol.for('effect:async:fireAndForget'); // L
 
 // Helper raise functions for asynchronous effects
 export function asyncEffect<TResult>(taskFnToRun: Computation<TResult>) {
-    return coreRaise(ASYNC_EFFECT, taskFnToRun);
+    return raise(ASYNC_EFFECT, taskFnToRun);
 }
+
 export function awaitEffect(promiseId: symbol) {
-    return coreRaise(AWAIT_EFFECT, promiseId);
+    return raise(AWAIT_EFFECT, promiseId);
 }
+
 // AWAKE_EFFECT is typically internal, used by ASYNC_EFFECT and BLOCK_EFFECT wrappers.
 function awakeEffect(promiseId: symbol, value: any, status: 'resolve' | 'reject') {
-    return coreRaise(AWAKE_EFFECT, promiseId, value, status);
+    return raise(AWAKE_EFFECT, promiseId, value, status);
 }
+
 export function blockEffect<TResult>(taskFnToRun: Computation<TResult>) {
-    return coreRaise(BLOCK_EFFECT, taskFnToRun);
+    return raise(BLOCK_EFFECT, taskFnToRun);
 }
+
 export function fireAndForgetEffect<TResult>(taskFnToRun: Computation<TResult>) {
-    return coreRaise(FIRE_FORGET_EFFECT, taskFnToRun);
+    return raise(FIRE_FORGET_EFFECT, taskFnToRun);
 }
 
 export const asynchronousHandlers: Handler = {
@@ -33,7 +37,7 @@ export const asynchronousHandlers: Handler = {
     ) => {
         const promiseId = Symbol('async_promise_id');
 
-        const wrapperTaskFn = function*() { // This generator runs the user's task
+        const wrapperTaskFn = function* () { // This generator runs the user's task
             let result;
             let errored = false;
             try {
@@ -46,7 +50,7 @@ export const asynchronousHandlers: Handler = {
             yield awakeEffect(promiseId, result, errored ? 'reject' : 'resolve');
         };
 
-        taskQueue.push({ gen: wrapperTaskFn(), nextValue: undefined });
+        taskQueue.push({gen: wrapperTaskFn(), nextValue: undefined});
         resumeAsyncEffectCall(promiseId); // Immediately resume the caller of ASYNC_EFFECT with the promiseId
     },
 
@@ -80,7 +84,7 @@ export const asynchronousHandlers: Handler = {
         status: 'resolve' | 'reject' // Indicates if 'value' is a resolution or rejection
     ) => {
         if (awaitingContinuations.has(promiseId)) {
-            const { waitingGen, resumeCallback } = awaitingContinuations.get(promiseId)!;
+            const {waitingGen, resumeCallback} = awaitingContinuations.get(promiseId)!;
             awaitingContinuations.delete(promiseId); // Consume the awaiter
 
             // resumeCallback is the `resumeAwaitEffectCall` (or similar for BLOCK_EFFECT)
@@ -90,7 +94,7 @@ export const asynchronousHandlers: Handler = {
             // Add the now-unblocked (awakened) generator back to the task queue to continue its execution.
             // The `value` is passed as `nextValue` so `gen.next(value)` is called by the scheduler.
             // This is consistent with how `handle` sets `lastValue = resumedValue`.
-            taskQueue.push({ gen: waitingGen, nextValue: value });
+            taskQueue.push({gen: waitingGen, nextValue: value});
         } else {
             // No one was awaiting this promiseId, or it was already awakened. This can be normal.
             // console.warn(`[EFFECT ASYNC] AWAKE_EFFECT for promiseId "${String(promiseId)}" had no active awaiter.`);
@@ -118,7 +122,7 @@ export const asynchronousHandlers: Handler = {
         });
 
         // Wrapper task to run the user's computation and then "awake" the internal promise.
-        const wrapperTaskFn = function*() {
+        const wrapperTaskFn = function* () {
             let result;
             let errored = false;
             try {
@@ -133,7 +137,7 @@ export const asynchronousHandlers: Handler = {
             yield awakeEffect(internalPromiseId, result, errored ? 'reject' : 'resolve');
         };
 
-        taskQueue.push({ gen: wrapperTaskFn(), nextValue: undefined });
+        taskQueue.push({gen: wrapperTaskFn(), nextValue: undefined});
 
         // CRUCIAL: DO NOT CALL resumeBlockEffectCall here.
         // This pauses the generator that called `blockEffect` until `wrapperTaskFn` completes
@@ -144,14 +148,14 @@ export const asynchronousHandlers: Handler = {
         resumeFireForgetEffectCall: ResumeFn<void>, // Resumes `yield fireAndForgetEffect(...)`
         taskFnToRun: Computation<any>
     ) => {
-        const wrapperTaskFn = function*() {
+        const wrapperTaskFn = function* () {
             try {
                 yield* taskFnToRun();
             } catch (e) {
                 console.error("[EFFECT ASYNC] Error in fire-and-forget task:", e);
             }
         };
-        taskQueue.push({ gen: wrapperTaskFn(), nextValue: undefined });
+        taskQueue.push({gen: wrapperTaskFn(), nextValue: undefined});
         resumeFireForgetEffectCall(); // The `fireAndForgetEffect` call itself completes immediately.
     }
 };

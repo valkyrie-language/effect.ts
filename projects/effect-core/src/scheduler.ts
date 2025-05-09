@@ -1,7 +1,7 @@
 import type {EffectSignal, EFFECT_PAUSE, ResumeFn} from './core';
 
 export interface TaskEntry {
-    gen: Generator<EffectSignal | typeof EFFECT_PAUSE | any, any, any>;
+    gen: Generator<EffectSignal | typeof EFFECT_PAUSE | any>;
     nextValue: any; // Value to send to gen.next() on its next run
     isRoot?: boolean;
     resolveRoot?: (value: any) => void;
