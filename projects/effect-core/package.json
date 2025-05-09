@@ -14,6 +14,10 @@
             "import": "./src/asynchronous.ts"
         }
     },
+    "publishConfig": {
+        "access": "public",
+        "registry": "https://registry.npmjs.org/"
+    },
     "scripts": {
         "dev": "vite",
         "build": "vite build",
