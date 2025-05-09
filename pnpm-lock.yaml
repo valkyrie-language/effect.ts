@@ -23,7 +23,11 @@ importers:
 
   projects/effect-core: {}
 
-  projects/example-runtime: {}
+  projects/example-runtime:
+    dependencies:
+      '@valkyrie-language/effect-system':
+        specifier: workspace:*
+        version: link:../effect-core
 
 packages:
 

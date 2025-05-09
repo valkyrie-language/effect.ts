@@ -1,13 +1,13 @@
 // File: main.ts (Example Usage)
-import { run, handle, raise, clearSchedulerState, Computation, Handler, EFFECT_PAUSE, EffectSignal, isEffect, ResumeFn } from './core';
-import { consoleHandlers, logEffect, errorEffect } from './console';
+import { run, handle, raise, clearSchedulerState, Computation, Handler, EFFECT_PAUSE, EffectSignal, isEffect, ResumeFn } from '@valkyrie-language/effect-system';
+import { consoleHandlers, logEffect, errorEffect } from 'effect-example/effect-system';
 import {
     asynchronousHandlers,
     asyncEffect,
     awaitEffect,
     blockEffect,
     fireAndForgetEffect
-} from './asynchronous';
+} from '@valkyrie-language/effect-system/asynchronous';
 import {
     controlFlowHandlers, // Currently empty
     YIELD_EFFECT,        // Symbol for yield effect
@@ -15,7 +15,7 @@ import {
     yieldEffect as originalYieldEffect, // Renamed for clarity
     breakEffect,
     continueEffect
-} from './control-flow';
+} from '@valkyrie-language/effect-system/control-flow';
 
 // --- Example: State Handler (can be in its own file e.g., state.ts) ---
 const GET_STATE_EFFECT = Symbol.for('effect:example:state:get');

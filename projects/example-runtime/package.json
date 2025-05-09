@@ -1,7 +1,14 @@
 {
-    "name": "example",
-    'private': true,
+    "name": "effect-example",
+    "private": true,
+    "type": "module",
+    "dependencies": {
+        "@valkyrie-language/effect-system": "workspace:*"
+    },
     "scripts": {
-        "p": "cargo publish --allow-dirty"
+        "p": "cargo publish --allow-dirty",
+        "test": "vitest",
+        "coverage": "vitest run --coverage",
+        "dev": "vitest"
     }
 }
