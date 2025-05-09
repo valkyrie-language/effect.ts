@@ -1,23 +1,21 @@
 import {defineConfig} from 'vite'
-import dts from 'vite-plugin-dts'
 
 export default defineConfig({
     build: {
         lib: {
-            entry: './src/core.ts',
+            entry: './src/index.ts',
             name: 'effectCore',
-            fileName: (format) => `effect-core.${format}.js`
+            fileName: (format) => `effect-core.${format}.js`,
+            formats: ['es', 'umd']
         },
         rollupOptions: {
             external: [],
             output: {
-                globals: {}
+                globals: {},
+                preserveModules: true,
+                entryFileNames: '[name].js',
+                exports: 'named'
             }
         }
-    },
-    plugins: [
-        dts({
-            insertTypesEntry: true,
-        })
-    ]
+    }
 })

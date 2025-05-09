@@ -1,9 +1,19 @@
 {
     "name": "@valkyrie-language/effect-system",
     "version": "0.0.0",
-    "main": "dist/effect-core.umd.js",
-    "module": "dist/effect-core.es.js",
-    "types": "dist/index.d.ts",
+    "type": "module",
+    "module": "src/index.ts",
+    "exports": {
+        ".": {
+            "import": "./src/index.ts"
+        },
+        "./control-flow": {
+            "import": "./src/control-flow.ts"
+        },
+        "./asynchronous": {
+            "import": "./src/asynchronous.ts"
+        }
+    },
     "scripts": {
         "dev": "vite",
         "build": "vite build",
