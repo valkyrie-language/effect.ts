@@ -7,15 +7,6 @@ export default defineConfig({
             name: 'effectCore',
             fileName: (format) => `effect-core.${format}.js`,
             formats: ['es', 'umd']
-        },
-        rollupOptions: {
-            external: [],
-            output: {
-                globals: {},
-                preserveModules: true,
-                entryFileNames: '[name].js',
-                exports: 'named'
-            }
         }
     }
 })
