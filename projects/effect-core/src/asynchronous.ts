@@ -1,4 +1,3 @@
-// File: asynchronous.ts
 import { Handler, ResumeFn, raise as coreRaise, Computation, EffectSignal, EFFECT_PAUSE } from './core';
 import { taskQueue, currentTaskRef, awaitingContinuations } from './scheduler';
 

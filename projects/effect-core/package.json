@@ -1,6 +1,14 @@
 {
-    "name": "@valkyrie-language/effect",
-    "scripts": {
-        "p": "cargo publish --allow-dirty"
-    }
+  "name": "effect-core",
+  "version": "1.0.0",
+  "main": "dist/effect-core.umd.js",
+  "module": "dist/effect-core.es.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "vitest",
+    "coverage": "vitest run --coverage",
+    "prepublishOnly": "npm run build"
+  }
 }

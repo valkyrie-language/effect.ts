@@ -1,5 +1,4 @@
-// File: control-flow.ts
-import { Handler, Computation, EffectSignal, EFFECT_PAUSE, isEffect, raise as coreRaise } from './core';
+import {Handler, Computation, EffectSignal, EFFECT_PAUSE, isEffect, raise as coreRaise, handle} from './core';
 
 // Effect Type Symbols for Control Flow
 export const YIELD_EFFECT = Symbol.for('effect:control:yield');     // For runGenerator-like scenarios.
@@ -10,9 +9,11 @@ export const CONTINUE_EFFECT = Symbol.for('effect:control:continue'); // Signals
 export function yieldEffect<TVal>(valueToYield: TVal) { // TNext is implied by context
     return coreRaise(YIELD_EFFECT, valueToYield);
 }
+
 export function breakEffect() {
     return coreRaise(BREAK_EFFECT);
 }
+
 export function continueEffect() {
     return coreRaise(CONTINUE_EFFECT);
 }

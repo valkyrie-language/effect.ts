@@ -1,4 +1,10 @@
-import { taskQueue, currentTaskRef, awaitingContinuations, clearSchedulerState as clearSchedulerStateInternal, TaskEntry } from './scheduler';
+import {
+    taskQueue,
+    currentTaskRef,
+    awaitingContinuations,
+    clearSchedulerState as clearSchedulerStateInternal,
+    TaskEntry
+} from './scheduler';
 
 const EffectMark = Symbol('effect-mark');
 
@@ -35,7 +41,7 @@ export type Computation<TResult = any, TYield = EffectSignal | any, TNext = any>
  */
 export function raise<P extends any[]>(type: string | symbol, ...payloads: P): EffectSignal<P> {
     const effectTypeSymbol = typeof type === 'string' ? Symbol.for(type) : type;
-    return { [EffectMark]: true, type: effectTypeSymbol, payloads };
+    return {[EffectMark]: true, type: effectTypeSymbol, payloads};
 }
 
 /**
@@ -81,7 +87,7 @@ export function* handle<TResult>(
                     };
 
                     // Ensure currentTaskRef.current is this generator (`gen`) when handler is called
-                    const taskForHandler = currentTaskRef.current;
+                    const taskForHandler: any = currentTaskRef.current;
                     currentTaskRef.current = gen;
                     effectHandlerFn(resumeContinuation, ...effectSignal.payloads);
                     currentTaskRef.current = taskForHandler; // Restore after handler call
@@ -131,7 +137,7 @@ export function run<TResult>(
             const taskEntry = taskQueue.shift();
             if (!taskEntry) continue;
 
-            const { gen, nextValue, isRoot, resolveRoot, rejectRoot } = taskEntry;
+            const {gen, nextValue, isRoot, resolveRoot, rejectRoot} = taskEntry;
 
             currentTaskRef.current = gen; // Set current task for effects like AWAIT_EFFECT
 
