@@ -1,8 +1,4 @@
-import {
-    taskQueue,
-    currentTaskRef,
-    clearSchedulerState as clearSchedulerStateInternal,
-} from './scheduler';
+import {taskQueue, currentTaskRef, clearSchedulerState,} from './scheduler';
 
 /**
  * Sealed mark symbol for effect, make sure effect must create with raise
@@ -143,7 +139,7 @@ export function run<TResult>(k: Computation<TResult>): Promise<TResult> {
                 currentTaskRef.current = null; // Clear before potential rejection
                 if (isRoot && rejectRoot) {
                     rejectRoot(e);
-                    clearSchedulerStateInternal();
+                    clearSchedulerState();
                     return;
                 } else {
                     console.error("[EFFECT CORE] Uncaught JS error in forked/non-root task:", e);
@@ -156,7 +152,7 @@ export function run<TResult>(k: Computation<TResult>): Promise<TResult> {
             if (result.done) {
                 if (isRoot && resolveRoot) {
                     resolveRoot(result.value);
-                    clearSchedulerStateInternal();
+                    clearSchedulerState();
                     return; // Root computation finished, exit scheduler.
                 }
                 // Non-root task finished. Its result should have been communicated (e.g., via AWAKE_EFFECT).
@@ -171,7 +167,7 @@ export function run<TResult>(k: Computation<TResult>): Promise<TResult> {
                     const error = new Error(`[EFFECT CORE] Unhandled effect: ${String(yieldedValue.type)} payloads: ${JSON.stringify(yieldedValue.payloads)}`);
                     if (isRoot && rejectRoot) {
                         rejectRoot(error);
-                        clearSchedulerStateInternal();
+                        clearSchedulerState();
                         return;
                     } else {
                         console.error(error); // Unhandled effect in a forked task.
@@ -181,7 +177,7 @@ export function run<TResult>(k: Computation<TResult>): Promise<TResult> {
                     const error = new Error(`[EFFECT CORE] Computation yielded unexpected raw value to 'run': ${yieldedValue}`);
                     if (isRoot && rejectRoot) {
                         rejectRoot(error);
-                        clearSchedulerStateInternal();
+                        clearSchedulerState();
                         return;
                     } else {
                         console.error(error);
@@ -194,6 +190,3 @@ export function run<TResult>(k: Computation<TResult>): Promise<TResult> {
         // The promise will remain pending.
     });
 }
-
-// Export clearSchedulerState for external use, e.g., in tests between runs.
-export const clearSchedulerState = clearSchedulerStateInternal;

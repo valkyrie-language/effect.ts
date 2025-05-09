@@ -1,2 +1,4 @@
-export type {Handler, ResumeFn} from './core'
-export {run, handle, raise, isEffect} from './core'
+export type {Handler, ResumeFn, EffectSignal, Computation} from './core'
+export {run, handle, raise, isEffect, EFFECT_PAUSE,} from './core'
+export {clearSchedulerState} from './scheduler'
+
