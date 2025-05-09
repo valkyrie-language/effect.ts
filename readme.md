@@ -1,0 +1,2 @@
+# Effect System for TypeScript
+
